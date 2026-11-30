@@ -12,6 +12,7 @@ type Props = {
   onClose: () => void
   onSettings: () => void
   onMyPage?: () => void
+  onOpenFolders: () => void
   startEditing?: boolean
 }
 
@@ -22,7 +23,7 @@ function safeSocialUrl(value: string) {
   } catch { return null }
 }
 
-export default function ProfileDialog({ profile, postCount, visitedCount, onSave, onClose, onSettings, onMyPage, startEditing = false }: Props) {
+export default function ProfileDialog({ profile, postCount, visitedCount, onSave, onClose, onSettings, onMyPage, onOpenFolders, startEditing = false }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const upload = useRef<HTMLInputElement>(null)
   const reader = useRef<FileReader | null>(null)
@@ -112,9 +113,15 @@ export default function ProfileDialog({ profile, postCount, visitedCount, onSave
         <div className="profile-identity"><h3>{profile.nickname}</h3><p className="profile-email">{profile.email}</p></div>
       </div>
       {socialUrl ? <a className="profile-social-link" href={socialUrl} target="_blank" rel="noopener noreferrer"><Icon name="link" size={18} /><span>{new URL(socialUrl).hostname.replace(/^www\./, '')}{new URL(socialUrl).pathname.replace(/\/$/, '')}</span><span className="visually-hidden"> (새 탭에서 열기)</span></a> : <p className="profile-no-social">등록한 소셜 링크가 없어요.</p>}
-      <dl className="profile-stats"><div><dt>작성한 글</dt><dd>{postCount}<span>개</span></dd></div><div><dt>둘러본 장소</dt><dd>{visitedCount}<span>곳</span></dd></div></dl>
+      <dl className="profile-stats">
+        <div><dt>작성한 글</dt><dd><a className="profile-post-link" href="#/my-posts" onClick={onClose} aria-label={`작성한 글 ${postCount}개 보기`}>{postCount}<span>개</span><Icon name="chevron" size={16} /></a></dd></div>
+        <div><dt>둘러본 장소</dt><dd>{visitedCount}<span>곳</span></dd></div>
+      </dl>
       <div className="profile-primary-actions"><button type="button" className="btn button primary" onClick={() => { setDraft(profile); setImageError(''); setEditing(true) }}><Icon name="edit" size={18} />프로필 수정</button><button type="button" className="btn button secondary" onClick={onSettings}><Icon name="settings" size={18} />설정</button></div>
-      {onMyPage && <div className="profile-shortcuts"><button type="button" className="text-button" onClick={onMyPage}><Icon name="user" size={18} />마이페이지<Icon name="chevron" size={18} /></button></div>}
+      <div className="profile-shortcuts">
+        <button type="button" className="text-button" onClick={onOpenFolders}><Icon name="folder" size={18} />내 폴더<Icon name="chevron" size={18} /></button>
+        {onMyPage && <button type="button" className="text-button" onClick={onMyPage}><Icon name="user" size={18} />마이페이지<Icon name="chevron" size={18} /></button>}
+      </div>
     </>}
   </dialog>
 }

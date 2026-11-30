@@ -32,7 +32,7 @@
 
 ### 시나리오용 추가 장소 (2026-11-14)
 
-[PERSONA_SCENARIO.md](PERSONA_SCENARIO.md)의 강남역 회식·성수 맛집 시나리오에 쓰는 서울 실제 장소다. 장소 소개와 대표 사진은 한국관광공사 '대한민국 구석구석' 안내 페이지를 따르고, 주소·카카오 장소 ID(`Place.maps.kakao`)는 카카오맵 모바일 검색 결과의 이름·주소·전화번호와 대조했다. 사진은 1200px 이하 JPEG로 줄여 `public/images/places/`에 저장했다. 영업시간은 확인하지 않아 "방문 전 공식 안내 확인"으로 둔다. 가상 후기는 만들지 않았다.
+[PERSONA_SCENARIO.md](PERSONA_SCENARIO.md)의 강남역 회식·성수 맛집 시나리오에 쓰는 서울 실제 장소다. 장소 소개와 대표 사진은 한국관광공사 '대한민국 구석구석' 안내 페이지를 따르고, 주소·카카오 장소 ID(`Place.maps.kakao`)는 카카오맵 모바일 검색 결과의 이름·주소·전화번호와 대조했다. 사진은 1200px 이하 JPEG로 줄여 `public/images/places/`에 저장했다. 영업시간은 확인하지 않아 "방문 전 공식 안내 확인"으로 둔다.
 
 사진의 저작권은 원 권리자에게 있다. 한국관광공사 안내 페이지의 대표 사진 중 일부는 **원작자(블로거) 표기가 이미지에 들어 있다**(아래 표). 공개 배포 전에 이용 허락과 표기 방식을 확인해야 한다.
 
@@ -74,4 +74,16 @@
 
 ## 후기 본문 보강
 
-현재 24개 게시글은 공개 방문기의 장소 관찰을 참고하여 새로 작성한 가상 커뮤니티 글입니다. 앞의 독립 창작 설명은 초기 버전 기록이며 이 기준으로 갱신합니다. 상세 출처와 창작 범위는 [성수 후기](REVIEW_NOTES_SEONGSU.md), [다른 동네 후기](REVIEW_NOTES_NEIGHBORHOODS.md)에 정리했습니다. 작성자·별점·공감 수는 계속 가상 데이터입니다.
+기존 게시글 24건은 공개 방문기의 장소 관찰을 참고해 새로 썼습니다. 상세 출처와 창작 범위는 [성수 후기](REVIEW_NOTES_SEONGSU.md)와 [다른 동네 후기](REVIEW_NOTES_NEIGHBORHOODS.md)에 정리했습니다. 추가 게시글 24건은 등록된 장소의 소개와 사진을 바탕으로 방문 상황을 창작했습니다. 총 48건이며 작성자, 별점, 공감 수는 가상 데이터입니다.
+
+### 장소 둘러보기 추가 장소
+
+음식점·카페 9곳, 공원 9곳, 전시 공간 9곳을 추가했습니다. [음식점·카페](../src/mocks/discovery-food.ts), [공원](../src/mocks/discovery-parks.ts), [전시 공간](../src/mocks/discovery-culture.ts) 데이터에서 장소별 소개와 사진의 원본 링크를 확인할 수 있습니다. 사진은 한국관광공사, 서울시, 매장 공식 자료에서 확인했으며 장소 카드와 상세 화면은 `public/images/places/`의 로컬 파일을 사용합니다. 신규 장소 지도는 이름과 주소로 검색 연결하고, 운영시간은 방문 전 공식 안내를 확인하도록 표시합니다.
+
+2026-11-30에 [음식점·카페](../src/mocks/discovery-food-more.ts), [공원](../src/mocks/discovery-parks-more.ts), [전시 공간](../src/mocks/discovery-culture-more.ts)을 7곳씩 추가했습니다. 각 데이터에 장소 안내와 대표 사진 원본의 출처를 기록했습니다.
+
+이어서 [음식점·카페](../src/mocks/discovery-food-third.ts), [공원](../src/mocks/discovery-parks-third.ts), [전시 공간](../src/mocks/discovery-culture-third.ts)을 7곳씩 추가해 전체 장소는 84곳입니다.
+
+### 가까운순 정렬 좌표
+
+[장소 좌표](../src/mocks/place-coordinates.ts)는 한국관광공사와 카카오 지도 상세의 지도 핀, 서울시 공원 내 접근 지점, 일부 문화시설의 대략적인 위치를 사용합니다. 장소 좌표가 없는 3곳은 동네 기준점을 사용합니다. 동네 기준점은 등록 장소 좌표의 평균을 사용하고, 성수동과 강남역은 지하철역 좌표, 상도동은 상도1동 대표 좌표를 사용합니다. 거리는 브라우저에서 좌표 간 직선거리로 비교합니다. [한국관광공사 장소 안내](https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=83891), [서울시 한강공원 접근시설](https://data.seoul.go.kr/dataList/OA-23135/S/1/datasetView.do), [서울교통공사 역 좌표](https://data.seoul.go.kr/dataList/OA-22534/F/1/datasetView.do), [동작구 동별 좌표](https://www.data.go.kr/data/15092547/fileData.do)

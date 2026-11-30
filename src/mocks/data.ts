@@ -1,13 +1,24 @@
+import { discoveryCulture } from './discovery-culture'
+import { discoveryCultureMore } from './discovery-culture-more'
+import { discoveryCultureThird } from './discovery-culture-third'
+import { discoveryFood } from './discovery-food'
+import { discoveryFoodMore } from './discovery-food-more'
+import { discoveryFoodThird } from './discovery-food-third'
+import { discoveryParks } from './discovery-parks'
+import { discoveryParksMore } from './discovery-parks-more'
+import { discoveryParksThird } from './discovery-parks-third'
 import { postPhotos } from './post-photos'
+import { gangnamStories } from './reviews-gangnam'
 import { neighborhoodStories } from './reviews-neighborhoods'
 import { seongsuStories } from './reviews-seongsu'
+import { extraSeongsuStories } from './reviews-seongsu-extra'
 
-export type Page = 'explore' | 'place' | 'link' | 'lists' | 'share' | 'settings' | 'mypage' | 'search' | 'post' | 'go'
+export type Page = 'explore' | 'place' | 'link' | 'lists' | 'share' | 'settings' | 'mypage' | 'my-posts' | 'search' | 'post' | 'go'
 export type MapApp = 'naver' | 'kakao' | 'google'
 export type Place = {
   id: string
   name: string
-  category: '카페' | '음식점' | '공원'
+  category: '카페' | '음식점' | '공원' | '전시 공간'
   neighborhood: string
   address: string
   description: string
@@ -155,6 +166,18 @@ places.push(
   { id: 'seongsu-jokbal', name: '성수족발', category: '음식점', neighborhood: '서울 성수동', address: '서울 성동구 아차산로7길 7 1층', description: '서울 3대 족발로 불릴 만큼 유명하다고 소개되는 족발집이에요. 매장이 좁고 붐벼 포장을 권하기도 해요.', image: 'seongsu-jokbal.jpg', tags: ['족발', '저녁'], rating: '평점 미제공', distance: '성수동', hours: '방문 전 공식 안내 확인', sourceUrl: 'https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=bc0fe900-cf60-4ff5-8acc-418025c625ea', imageSource: 'https://cdn.visitkorea.or.kr/img/call?cmd=VIEW&id=6e2f1dc7-60ad-4418-b783-9885cf59ec63', maps: { kakao: '8416853' } },
   { id: 'zesty-saloon-seongsu', name: '제스티살룬 성수', category: '음식점', neighborhood: '서울 성수동', address: '서울 성동구 서울숲4길 13 1층', description: '서울숲역 5번 출구 근처 주택가 2층의 햄버거 가게예요. 빨간 벽돌 건물과 빨간 차양이 눈에 띄고, 별도 주차장은 없어요.', image: 'zesty-saloon-seongsu.jpg', tags: ['햄버거', '점심', '저녁'], rating: '평점 미제공', distance: '성수동', hours: '방문 전 공식 안내 확인', sourceUrl: 'https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=2f0952fc-d7a7-441e-9582-fc716bad37d8', imageSource: 'https://cdn.visitkorea.or.kr/img/call?cmd=VIEW&id=26cf8e45-318e-4521-8ada-8b9f8baf4420', maps: { kakao: '1965582130' } },
 )
+const discoveryCatalog = [
+  ...discoveryFood, ...discoveryParks, ...discoveryCulture,
+  ...discoveryFoodMore, ...discoveryParksMore, ...discoveryCultureMore,
+  ...discoveryFoodThird, ...discoveryParksThird, ...discoveryCultureThird,
+]
+places.push(...discoveryCatalog.map(place => ({
+  ...place,
+  image: `${place.id}${/\.(?:png|bmp|webp)$/i.exec(new URL(place.imageSource).pathname)?.[0].toLowerCase() ?? '.jpg'}`,
+  rating: '평점 미제공',
+  distance: place.neighborhood.replace(/^서울 /, ''),
+  hours: '방문 전 공식 안내 확인',
+})))
 // 기존 장소 중 카카오맵 장소 ID를 확인한 곳. 같은 주소에 다른 업장이 있는 대림창고는 갤러리카페로 연결한다.
 // 구글 지도 장소 ID(ftid). 구글 지도에서 상호+주소로 검색해 장소 상세 주소(`!1s<ID>`)에서 읽었다.
 const googlePlaceIds: Record<string, string> = {
@@ -197,20 +220,51 @@ const naverPlaceIds: Record<string, string> = {
 }
 places.forEach(place => { if (naverPlaceIds[place.id]) place.maps = { ...place.maps, naver: naverPlaceIds[place.id] } })
 export const groupDinnerCandidateIds = ['joyanggwan-gangnam', 'haedamchae-gangnam', 'gangnam-mokjang', 'dongdal-gangnam', 'gangnam-jinhaejang']
-export const groupDinnerDemoPrompt = '강남역 도보 15분 이내, 주차 가능한 단체 회식 장소'
+export const groupDinnerDemoPrompt = '강남역 근처 회식 장소, 주차도 고려해줘'
 export function isGroupDinnerQuery(query: string) { return /회식|단체/.test(query) }
 export const laptopCandidateIds = ['paper', 'onion-seongsu', 'blue-bottle-seongsu']
-export const laptopDemoPrompt = '성수에서 노트북 하기 좋은 카페, 콘센트가 있고 좌석이 넓은 곳'
+export const sponsoredPlaceIds = ['paper']
+export const laptopDemoPrompt = '성수에서 노트북 작업하기 좋은 카페'
 export function isLaptopQuery(query: string) { return /카공|공부|노트북|콘센트|좌석|작업/.test(query) }
-export type CommunityPost = { id: string; placeId: string; author: string; title: string; body: string[]; publishedAt: string; likes: number; rating: number; tags?: string[]; photos?: { afterParagraph: number; image: string; alt: string; caption: string }[] }
+export type CommunityPost = { id: string; placeId: string; author: string; isMine?: boolean; title: string; body: string[]; publishedAt: string; likes: number; rating: number; tags?: string[]; photos?: { afterParagraph: number; image: string; alt: string; caption: string }[] }
 export type CommunityReview = { id: string; author: string; rating: number; text: string; likes: number }
 // Public venue observations adapted into original fictional community posts.
 const stories: Record<string, [string, ...string[]][]> = { ...neighborhoodStories, ...seongsuStories }
+const additionalStories = { ...gangnamStories, ...extraSeongsuStories }
 const authors = ['산책의 기록', '오후의 노트', '커피 한 페이지', '동네 탐험가', '느린 주말', '초록 취향']
+const additionalAuthors = ['퇴근길 식탁', '골목을 걷다', '주말 수첩', '오늘도 한 끼', ...authors]
+const additionalRatings = [4.5, 4, 5, 4.5, 3.5, 4, 4.5, 5, 4, 4.5, 3.5]
 const storyRatings = [[4.5, 4, 5], [4, 4.5, 3.5], [5, 4.5, 4], [5, 4.5, 5], [4.5, 4, 4.5], [4, 4.5, 4], [4, 3.5, 4.5], [3.5, 4.5, 4]]
-export const communityPosts: CommunityPost[] = places.flatMap((place, placeIndex) => (stories[place.id] ?? []).map(([title, ...body], index) => ({ id: `${place.id}-${['space', 'coffee', 'visit'][index]}`, placeId: place.id, author: authors[(placeIndex + index) % authors.length], title, body, photos: postPhotos[place.id], publishedAt: `2026-${String(8 + index).padStart(2, '0')}-${String(3 + (placeIndex * 3 + index * 5) % 25).padStart(2, '0')}`, likes: 7 + (placeIndex * 11 + index * 7) % 43, rating: storyRatings[placeIndex][index], tags: [...place.tags, place.neighborhood] })))
-export function getPlaceCommunity(placeId: string) {
-  const posts = communityPosts.filter(post => post.placeId === placeId)
+export const initialNickname = '배고픈귤'
+const myPostIds = new Set(['onuel-coffee', 'table-space', 'seoul-forest-visit'])
+const originalPosts: CommunityPost[] = places.flatMap((place, placeIndex) => (stories[place.id] ?? []).map(([title, ...body], index) => {
+  const id = `${place.id}-${['space', 'coffee', 'visit'][index]}`
+  const isMine = myPostIds.has(id)
+  return {
+    id, placeId: place.id, isMine, author: isMine ? initialNickname : authors[(placeIndex + index) % authors.length],
+    title, body, photos: postPhotos[place.id],
+    publishedAt: `2026-${String(8 + index).padStart(2, '0')}-${String(3 + (placeIndex * 3 + index * 5) % 25).padStart(2, '0')}`,
+    likes: 7 + (placeIndex * 11 + index * 7) % 43, rating: storyRatings[placeIndex][index], tags: [...place.tags, place.neighborhood],
+  }
+}))
+const additionalPosts: CommunityPost[] = places.flatMap((place, placeIndex) => (additionalStories[place.id] ?? []).map(([title, ...body], index) => {
+  const sequence = placeIndex * 3 + index
+  return {
+    id: `${place.id}-story-${index + 1}`,
+    placeId: place.id,
+    author: additionalAuthors[sequence % additionalAuthors.length],
+    title,
+    body,
+    photos: postPhotos[place.id] ?? [{ afterParagraph: 0, image: place.image, alt: `${place.name}의 모습`, caption: place.name }],
+    publishedAt: `2026-11-${String(5 + (sequence * 7) % 24).padStart(2, '0')}`,
+    likes: 8 + (sequence * 9) % 37,
+    rating: additionalRatings[sequence % additionalRatings.length],
+    tags: [...place.tags, place.neighborhood],
+  }
+}))
+export const communityPosts = [...originalPosts, ...additionalPosts]
+export function getPlaceCommunity(placeId: string, curationPosts = communityPosts) {
+  const posts = curationPosts.filter(post => post.placeId === placeId)
   const reviews: CommunityReview[] = posts.map(post => ({ id: post.id, author: post.author, rating: post.rating, text: post.body[0], likes: post.likes }))
   const representative = reviews.length ? reviews.reduce((best, review) => review.likes > best.likes ? review : best, reviews[0]) : undefined
   return { posts, rating: reviews.length ? (reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length).toFixed(1) : '—', reviewCount: reviews.length, reviews, representative }
@@ -244,8 +298,14 @@ export const searchAreas = [
   { name: '강남역', description: '서울 강남구·서초구 · 강남역', aliases: ['강남', '역삼', '서초'] },
   { name: '연남동', description: '서울 마포구 · 홍대입구역', aliases: ['연남', '홍대', '마포'] },
 ]
+const catalogNeighborhoods = [...new Set(discoveryCatalog.map(place => place.neighborhood.replace(/^서울 /, '')))]
+for (const name of catalogNeighborhoods) {
+  if (!searchAreas.some(area => area.name === name)) searchAreas.push({ name, description: `서울 · ${name}`, aliases: [name] })
+}
+const areaAliases = searchAreas.flatMap(area => area.aliases.map(alias => ({ alias, name: area.name })))
+  .sort((a, b) => b.alias.length - a.alias.length)
 export function resolveSearchArea(query: string, selectedArea = '전체 지역') {
-  return searchAreas.find(area => area.aliases.some(alias => query.includes(alias)))?.name || selectedArea
+  return areaAliases.find(({ alias }) => query.includes(alias))?.name || selectedArea
 }
 
 export function updatePlaceFolders(current: Collection[], placeId: string, folderIds: string[], newFolder?: Collection) {
@@ -253,17 +313,22 @@ export function updatePlaceFolders(current: Collection[], placeId: string, folde
   return newFolder ? [...updated, newFolder] : updated
 }
 
+const browseCategoryTags: Record<string, string> = { '고깃집': '고기', '버거': '햄버거', '전시 공간': '전시' }
+
 export function findPlaces(query: string, category = '전체', area = '전체 지역') {
   const text = query.trim().toLowerCase()
-  const searchArea = resolveSearchArea(text, area)
+  const explicitArea = resolveSearchArea(text)
+  const searchArea = explicitArea === '전체 지역' ? area : explicitArea
+  const exactName = places.some(place => place.name.toLowerCase() === text)
   // Demo queries map to curated fixture tags; no model or network request is involved.
-  const queryTags = isGroupDinnerQuery(text) ? ['회식 후보'] : isLaptopQuery(text) ? ['노트북 후보'] : text.includes('피크닉') || text.includes('산책') ? ['피크닉', '산책'] : text.includes('맛집') || text.includes('식당') ? ['브런치', '저녁'] : []
-  const queryCategory = text.includes('카페') ? '카페' : text.includes('공원') ? '공원' : text.includes('음식점') ? '음식점' : undefined
+  const queryTags = isGroupDinnerQuery(text) ? ['회식 후보'] : isLaptopQuery(text) ? ['노트북 후보'] : text.includes('피크닉') || text.includes('산책') ? ['피크닉', '산책'] : text.includes('전시') ? ['전시'] : text.includes('베이커리') ? ['베이커리'] : []
+  const queryCategory = text.includes('카페') ? '카페' : text.includes('공원') ? '공원' : /음식점|맛집|식당/.test(text) ? '음식점' : undefined
   return places.filter(place => {
-    const categoryMatches = category === '전체' || place.category === category || place.tags.includes(category) || (category === '카공하기 좋은' && laptopCandidateIds.includes(place.id))
+    const categoryMatches = category === '전체' || place.category === category || place.tags.includes(browseCategoryTags[category] ?? category) || (category === '카공하기 좋은' && laptopCandidateIds.includes(place.id))
     const areaMatches = searchArea === '전체 지역' || place.neighborhood.includes(searchArea)
+    if (exactName) return categoryMatches && place.name.toLowerCase() === text && (area === '전체 지역' || place.neighborhood.includes(area))
     const searchable = [place.name, place.category, place.neighborhood, place.description, ...place.tags].join(' ').toLowerCase()
-    const queryMatches = !text || (queryTags.length ? queryTags.some(tag => tag === '노트북 후보' ? laptopCandidateIds.includes(place.id) : tag === '회식 후보' ? groupDinnerCandidateIds.includes(place.id) : place.tags.includes(tag)) : queryCategory ? place.category === queryCategory : searchable.includes(text) || resolveSearchArea(text) !== '전체 지역')
+    const queryMatches = !text || (queryTags.length ? queryTags.some(tag => tag === '노트북 후보' ? laptopCandidateIds.includes(place.id) : tag === '회식 후보' ? groupDinnerCandidateIds.includes(place.id) : place.tags.includes(tag)) : queryCategory ? place.category === queryCategory : searchable.includes(text) || explicitArea !== '전체 지역')
     return categoryMatches && areaMatches && queryMatches
   })
 }
@@ -283,11 +348,14 @@ export function parseRoute(hash: string): { page: Page; placeId?: string; postId
   if (page === 'share') return { page: 'share', placeId: id || undefined }
   if (page === 'place') return { page: 'place', placeId: id }
   if (page === 'go') return { page: 'go', placeId: id }
-  if (['explore', 'link', 'lists', 'settings', 'mypage'].includes(page)) return { page: page as Page }
+  if (['explore', 'link', 'lists', 'settings', 'mypage', 'my-posts'].includes(page)) return { page: page as Page }
   return { page: 'explore' }
 }
 // 통합 링크는 받는 사람이 앱 화면 없이 바로 지도를 고르는 수신자 화면(#/go/…)으로 연결된다.
-export function mockShareUrl(placeId: string) { return `${window.location.origin}${import.meta.env.BASE_URL}#/go/${placeId}` }
+export function mockShareUrl(placeId: string, sender?: string) {
+  const query = sender ? '?' + new URLSearchParams({ from: sender }).toString() : ''
+  return `${window.location.origin}${import.meta.env.BASE_URL}#/go/${placeId}${query}`
+}
 
 
 places.forEach(place => { place.rating = getPlaceCommunity(place.id).rating })
