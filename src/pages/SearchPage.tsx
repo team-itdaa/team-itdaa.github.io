@@ -8,6 +8,7 @@ import type { CommunityPost, Place } from '../mocks/data'
 type Props = {
   query: string
   posts?: CommunityPost[]
+  curationPosts: CommunityPost[]
   savedIds: string[]
   onOpenPlace: (place: Place) => void
   onOpenPost: (post: CommunityPost) => void
@@ -20,7 +21,7 @@ function excerpt(post: CommunityPost, query: string) {
   return paragraph.length > 150 ? paragraph.slice(0, 150) : paragraph
 }
 
-export default function SearchPage({ query, posts, savedIds, onOpenPlace, onOpenPost }: Props) {
+export default function SearchPage({ query, posts, curationPosts, savedIds, onOpenPlace, onOpenPost }: Props) {
   const [tab, setTab] = useState<SearchTab>('전체')
   const trimmedQuery = query.trim()
   const results = searchAll(trimmedQuery, posts)
@@ -39,7 +40,7 @@ export default function SearchPage({ query, posts, savedIds, onOpenPlace, onOpen
       {total === 0 ? <section className="panel empty-state"><Icon name="search" size={36} /><h2>검색 결과가 없어요</h2><p>장소 이름이나 지역, 더 짧은 키워드로 다시 검색해 보세요.</p></section> : <>
         {(tab === '전체' || tab === '장소') && <section className="integrated-search-section" aria-labelledby="search-places-title">
           <div className="section-heading"><div><h2 id="search-places-title">장소 <span className="count">{results.places.length}</span></h2><p>장소 이름, 지역과 태그에서 찾았어요.</p></div></div>
-          {results.places.length ? <div className="place-grid">{results.places.map(place => <PlaceCard key={place.id} place={place} saved={savedIds.includes(place.id)} onOpen={onOpenPlace} />)}</div> : <div className="empty-state"><p>일치하는 장소가 없어요. 커뮤니티 게시글도 확인해 보세요.</p></div>}
+          {results.places.length ? <div className="place-grid">{results.places.map(place => <PlaceCard key={place.id} place={place} curationPosts={curationPosts} saved={savedIds.includes(place.id)} onOpen={onOpenPlace} />)}</div> : <div className="empty-state"><p>일치하는 장소가 없어요. 커뮤니티 게시글도 확인해 보세요.</p></div>}
         </section>}
         {(tab === '전체' || tab === '게시글') && <section className="integrated-search-section" aria-labelledby="search-posts-title">
           <div className="section-heading"><div><h2 id="search-posts-title">커뮤니티 게시글 <span className="count">{results.posts.length}</span></h2><p>게시글 제목과 본문에서 찾았어요.</p></div></div>

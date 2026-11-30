@@ -1,6 +1,6 @@
 # 큐레이션 본문 사진
 
-24개 기본 게시글에 장소별 사진 2장을 첫째·둘째 문단 뒤에 표시합니다. 사용자가 공개한 메모에는 사진을 자동으로 붙이지 않습니다. 기존 대표 사진은 [장소 출처](PLACE_SOURCES.md), 추가 사진은 아래 원문을 참고합니다. 사진은 가상 작성자가 직접 촬영했다는 의미가 아니며 실제 장소의 모습을 보여주는 목업 콘텐츠입니다. 원본을 로컬에 저장해 외부 링크 만료에 영향을 받지 않도록 하고 긴 변을 최대 1200px로 줄였습니다.
+앤트러사이트 연희점·서교점, 소금집 델리 안국점·망원점, 서울숲, 대림창고, 어니언 성수, 블루보틀 성수 카페의 글에는 장소별 사진 2장을 첫째·둘째 문단 뒤에 표시합니다. 강남역 음식점 5곳과 성수족발·제스티살룬 성수의 글에는 해당 장소의 대표 사진 1장을 첫째 문단 뒤에 표시합니다. 대표 사진의 출처는 [장소 출처](PLACE_SOURCES.md)에, 본문용 추가 사진의 출처는 아래에 정리했습니다. 사진은 실제 장소를 보여주는 자료이며 가상 작성자의 촬영물로 쓰지 않습니다. 사용자가 공개한 메모에는 사진을 자동으로 붙이지 않습니다.
 
 - `forest`: [사진이 실린 페이지](https://firefighting-seismic.tistory.com/59), [원본 이미지](https://blog.kakaocdn.net/dna/2COvx/btshy5kO85R/AAAAAAAAAAAAAAAAAAAAAFACQl2-50pLk9ecd6r6bboFQdyOQoHN1ZW0IKPZ94KV/img.jpg?credential=yqXZFxpELC7KVnFOS48ylbz2pIh7yKj8&expires=1796050799&allow_ip=&allow_referer=&signature=Rj%2BY6XsErlX2SeC9Iy9V9DftAyQ%3D)
 - `seoul-forest`: [사진이 실린 페이지](https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=95429), [원본 이미지](https://tong.visitkorea.or.kr/cms/resource_photo/99/3580599_image2_1.jpg)

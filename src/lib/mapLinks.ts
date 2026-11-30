@@ -149,6 +149,23 @@ function matchesPlaceText(place: Place, query: string) {
   return text.length >= 3 && (text.includes(name) || name.includes(text))
 }
 
+function matchesMapPlaceId(place: Place, url: URL) {
+  const host = url.hostname.replace(/^www\./, '')
+  const id = url.pathname.match(/\/(?:place|restaurant|cafe)\/(\d+)(?:\/|$)/)?.[1]
+  if (host === 'map.naver.com' || host === 'm.map.naver.com') return !!id && id === place.maps?.naver
+  if (host === 'place.map.kakao.com' || host === 'map.kakao.com') {
+    const kakaoId = host === 'place.map.kakao.com' ? url.pathname.match(/^\/(\d+)\/?$/)?.[1] : id
+    return !!kakaoId && kakaoId === place.maps?.kakao
+  }
+  if (host === 'maps.google.com' || (host === 'google.com' && url.pathname.startsWith('/maps'))) {
+    const ftid = place.maps?.google
+    if (!ftid) return false
+    const cid = googleCidFromFtid(ftid)
+    return (cid !== null && cid === url.searchParams.get('cid')) || decode(url.pathname).includes('!1s' + ftid)
+  }
+  return false
+}
+
 /** 입력(지도 링크·스내핀 링크·장소 이름)을 준비된 장소 하나로 연결한다. */
 export function resolvePlaceInput(value: string, candidates: Place[]): LinkResolution {
   const input = value.trim()
@@ -163,6 +180,8 @@ export function resolvePlaceInput(value: string, candidates: Place[]): LinkResol
       return place ? { place } : { error: NOT_FOUND }
     }
     if (shortLinkHosts.includes(url.hostname.replace(/^www\./, ''))) return { error: SHORT_LINK }
+    const mappedPlace = candidates.find(place => matchesMapPlaceId(place, url))
+    if (mappedPlace) return { place: mappedPlace }
     const extracted = searchTextFromUrl(url)
     if (!extracted) {
       const bySource = candidates.filter(item => item.sourceUrl === input)

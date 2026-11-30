@@ -1,3 +1,4 @@
+import PlaceCategoryBadge from '../components/PlaceCategoryBadge'
 import { useEffect, useState } from 'react'
 import { asset, mapApps, places } from '../mocks/data'
 import type { Collection, MapApp, Place } from '../mocks/data'
@@ -98,7 +99,7 @@ function ReceiverPlace({ place, defaultMap, onDefaultMap }: { place: Place; defa
 
   return (
     <article className="panel receiver-card">
-      <div className="receiver-photo"><img src={asset(place.image)} alt={`${place.name} 대표 사진`} /><span className="photo-label">{place.category}</span></div>
+      <div className="receiver-photo"><img src={asset(place.image)} alt={`${place.name} 대표 사진`} /><PlaceCategoryBadge category={place.category} /></div>
       <div className="receiver-body">
         <span className="muted small">{place.neighborhood}</span>
         <h1>{place.name}</h1>
